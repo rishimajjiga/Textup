@@ -1,0 +1,161 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>TextUp - Real-time Chat</title>
+    <link rel="stylesheet" href="style.css">
+    <!-- Firebase SDK -->
+    <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-app-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-auth-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-database-compat.js"></script>
+</head>
+<body>
+    <!-- Main App Container -->
+    <div id="app">
+        <!-- Authentication Screen -->
+        <div id="auth-container" class="auth-container">
+            <div class="auth-card">
+                <div class="logo">
+                    <h1>TextUp</h1>
+                    <p>Connect instantly with anyone</p>
+                </div>
+                
+                <!-- Phone Number Input -->
+                <div id="phone-auth" class="auth-step">
+                    <h2>Enter your phone number</h2>
+                    <p>We'll send you a verification code</p>
+                    <div class="phone-input">
+                        <select id="country-code">
+                            <option value="+1">+1 (US)</option>
+                            <option value="+44">+44 (UK)</option>
+                            <option value="+91">+91 (IN)</option>
+                            <option value="+86">+86 (CN)</option>
+                            <option value="+33">+33 (FR)</option>
+                            <option value="+49">+49 (DE)</option>
+                        </select>
+                        <input type="tel" id="phone-number" placeholder="Enter phone number" />
+                    </div>
+                    <button id="send-code-btn" class="btn-primary">Send Code</button>
+                    <div id="recaptcha-container"></div>
+                </div>
+
+                <!-- OTP Verification -->
+                <div id="otp-auth" class="auth-step hidden">
+                    <h2>Enter verification code</h2>
+                    <p id="phone-display">Code sent to</p>
+                    <input type="text" id="otp-code" placeholder="Enter 6-digit code" maxlength="6" />
+                    <button id="verify-code-btn" class="btn-primary">Verify Code</button>
+                    <button id="resend-code-btn" class="btn-secondary">Resend Code</button>
+                </div>
+
+                <!-- Profile Setup -->
+                <div id="profile-setup" class="auth-step hidden">
+                    <h2>Complete your profile</h2>
+                    <input type="text" id="display-name" placeholder="Enter your name" />
+                    <button id="save-profile-btn" class="btn-primary">Continue</button>
+                </div>
+
+                <div id="auth-error" class="error-message hidden"></div>
+            </div>
+        </div>
+
+        <!-- Main Chat Interface -->
+        <div id="chat-container" class="chat-container hidden">
+            <!-- Header -->
+            <div class="chat-header">
+                <div class="header-left">
+                    <h2>TextUp</h2>
+                    <span id="online-status" class="status">Online</span>
+                </div>
+                <div class="header-right">
+                    <button id="dark-mode-toggle" class="icon-btn" title="Toggle Dark Mode">🌙</button>
+                    <button id="logout-btn" class="icon-btn" title="Logout">🚪</button>
+                </div>
+            </div>
+
+            <!-- Chat List/Contacts -->
+            <div class="chat-sidebar">
+                <div class="sidebar-header">
+                    <h3>Chats</h3>
+                    <button id="new-chat-btn" class="icon-btn">+</button>
+                </div>
+                <div class="search-container">
+                    <input type="text" id="search-contacts" placeholder="Search contacts..." />
+                </div>
+                <div id="contacts-list" class="contacts-list">
+                    <!-- Dynamic contacts will be loaded here -->
+                </div>
+            </div>
+
+            <!-- Chat Area -->
+            <div class="chat-main">
+                <!-- Active Chat Header -->
+                <div id="chat-main-header" class="chat-main-header hidden">
+                    <div class="contact-info">
+                        <div class="avatar">👤</div>
+                        <div class="contact-details">
+                            <h4 id="active-contact-name">Select a contact</h4>
+                            <span id="active-contact-status" class="contact-status">tap to start chatting</span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Messages Container -->
+                <div id="messages-container" class="messages-container">
+                    <div class="welcome-message">
+                        <h3>Welcome to TextUp!</h3>
+                        <p>Select a contact to start chatting</p>
+                    </div>
+                </div>
+
+                <!-- Typing Indicator -->
+                <div id="typing-indicator" class="typing-indicator hidden">
+                    <span class="typing-text">Typing...</span>
+                    <div class="typing-dots">
+                        <span></span>
+                        <span></span>
+                        <span></span>
+                    </div>
+                </div>
+
+                <!-- Message Input -->
+                <div id="message-input-container" class="message-input-container hidden">
+                    <div class="input-wrapper">
+                        <button id="emoji-btn" class="icon-btn">😊</button>
+                        <input type="text" id="message-input" placeholder="Type a message..." />
+                        <button id="send-btn" class="send-btn">
+                            <svg width="24" height="24" viewBox="0 0 24 24" fill="currentColor">
+                                <path d="M2,21L23,12L2,3V10L17,12L2,14V21Z"/>
+                            </svg>
+                        </button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- New Chat Modal -->
+            <div id="new-chat-modal" class="modal hidden">
+                <div class="modal-content">
+                    <div class="modal-header">
+                        <h3>Start New Chat</h3>
+                        <button id="close-modal-btn" class="close-btn">&times;</button>
+                    </div>
+                    <div class="modal-body">
+                        <input type="tel" id="new-contact-phone" placeholder="Enter phone number..." />
+                        <button id="start-chat-btn" class="btn-primary">Start Chat</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Loading Spinner -->
+    <div id="loading" class="loading hidden">
+        <div class="spinner"></div>
+    </div>
+
+    <!-- Scripts -->
+    <script src="firebase-config.js"></script>
+    <script src="app.js"></script>
+</body>
+</html>
